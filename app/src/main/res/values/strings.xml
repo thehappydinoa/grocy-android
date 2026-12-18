@@ -96,6 +96,7 @@
   <string name="action_save_close">Save and close</string>
   <string name="action_save_not_close">Save without closing</string>
   <string name="action_logout">Logout</string>
+  <string name="action_switch">Switch</string>
   <string name="action_restart">Restart</string>
   <string name="action_create">Create</string>
   <string name="action_link">Link</string>
@@ -360,6 +361,9 @@
   <!-- %1$s is a product name, %2$s an amount, %3$s a quantity unit, %4$s a due date, %5$s a price, %6$s a store and %7$s is a location -->
   <string name="msg_quick_mode_confirm_inventory">Transaction which will be executed:\n\nSet stock amount of %1$s to %2$s %3$s\nApply for added items:\nDue date: %4$s\nPrice: %5$s\nStore: %6$s\nLocation: %7$s</string>
   <string name="msg_quantity_unit_plurals" translatable="false">The plural rules of the current language are not implemented, so maybe a field is missing here where you can enter additional plural forms. You can help translating this app into your language on Transifex (link on our GitHub page) and as soon as your language reaches 80% we will add its plural rules.</string>
+  <string name="msg_switch_server">Switch to %1$s? The app will restart.</string>
+  <string name="msg_delete_server">Remove %1$s from saved servers?</string>
+  <string name="msg_delete_server_current">Remove %1$s from saved servers? This is the currently active server. The app will restart and you will need to log in again.</string>
   <string name="msg_logout">Nothing on your server will be changed. You will be redirected to the login page.</string>
   <string name="msg_logout_demo">You\'re using the public demo server <u>https://grocy.info</u>.\n\n<b>None of your changes here are saved forever!\nThey remain public until the server automatically overwrites them once a day.</b>\n\nOn the login screen you can enter your own server address.</string>
   <string name="msg_logout_demo_short">Public demo server. Tap for details.</string>
@@ -606,6 +610,9 @@
   <string name="title_help">Help</string>
   <string name="title_logs">Logs</string>
   <string name="title_compatibility">Compatibility issues</string>
+  <string name="title_servers">Servers</string>
+  <string name="title_switch_server">Switch server?</string>
+  <string name="title_delete_server">Delete server?</string>
   <string name="title_logout">Logout from Grocy?</string>
   <string name="title_restart">Restart Grocy?</string>
   <string name="title_logout_demo">Logout from demo mode?</string>
@@ -1226,6 +1233,8 @@
   <string name="setting_external_support_description">Via USB or Bluetooth</string>
   <string name="setting_reload_config">Reload configuration</string>
   <string name="setting_reload_config_description">App restart required</string>
+  <string name="setting_manage_servers">Manage servers</string>
+  <string name="setting_manage_servers_description">Switch between or remove saved servers</string>
   <string name="setting_logout">Logout</string>
   <string name="setting_logout_description">Return to login page</string>
   <string name="setting_manage_shortcuts">Manage shortcuts</string>

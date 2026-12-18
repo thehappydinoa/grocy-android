@@ -20,6 +20,7 @@
 
 package xyz.zedler.patrick.grocy.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
@@ -34,10 +35,22 @@ public interface ServerDao {
   @Query("SELECT * FROM server_table")
   Single<List<Server>> getServers();
 
+  @Query("SELECT * FROM server_table")
+  LiveData<List<Server>> getServersLive();
+
+  @Query("SELECT * FROM server_table WHERE id = :id")
+  Single<Server> getServerById(int id);
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   Single<Long> insertServer(Server server);
 
+  @Query("DELETE FROM server_table WHERE id = :id")
+  Single<Integer> deleteServerById(int id);
+
   @Query("DELETE FROM server_table")
   Single<Integer> deleteServers();
+
+  @Query("SELECT * FROM server_table WHERE grocy_server_url = :url LIMIT 1")
+  Single<Server> getServerByUrl(String url);
 
 }

@@ -39,6 +39,7 @@ import xyz.zedler.patrick.grocy.R;
 import xyz.zedler.patrick.grocy.activity.MainActivity;
 import xyz.zedler.patrick.grocy.behavior.SystemBarBehavior;
 import xyz.zedler.patrick.grocy.databinding.FragmentSettingsCatServerBinding;
+import xyz.zedler.patrick.grocy.fragment.bottomSheetDialog.ServersBottomSheet;
 import xyz.zedler.patrick.grocy.model.BottomSheetEvent;
 import xyz.zedler.patrick.grocy.model.Event;
 import xyz.zedler.patrick.grocy.model.SnackbarMessage;
@@ -156,6 +157,10 @@ public class SettingsCatServerFragment extends BaseFragment {
         );
       }
     }
+  }
+
+  public void showServersBottomSheet() {
+    activity.showBottomSheet(new ServersBottomSheet(), null);
   }
 
   public void openServerWebsite() {

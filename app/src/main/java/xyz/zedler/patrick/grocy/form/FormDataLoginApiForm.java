@@ -35,6 +35,7 @@ import java.net.URISyntaxException;
 import xyz.zedler.patrick.grocy.R;
 import xyz.zedler.patrick.grocy.fragment.LoginApiFormFragmentArgs;
 import xyz.zedler.patrick.grocy.Constants;
+import xyz.zedler.patrick.grocy.util.ServerUrlUtil;
 
 public class FormDataLoginApiForm {
 
@@ -162,7 +163,7 @@ public class FormDataLoginApiForm {
     if (serverUrlLive.getValue() == null) {
       return "";
     }
-    return serverUrlLive.getValue().replaceAll("/+$", "").trim();
+    return ServerUrlUtil.normalizeUrl(serverUrlLive.getValue());
   }
 
   public MutableLiveData<Integer> getServerUrlErrorLive() {
