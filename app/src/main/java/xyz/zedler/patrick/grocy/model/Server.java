@@ -62,6 +62,9 @@ public class Server implements Parcelable {
   @SerializedName("grocy_version")
   private String grocyVersion;
 
+  @ColumnInfo(name = "auto_url_switching", defaultValue = "0")
+  private boolean autoUrlSwitching;
+
   public Server() {
   }  // for Room
 
@@ -74,6 +77,7 @@ public class Server implements Parcelable {
     homeAssistantServerUrl = parcel.readString();
     homeAssistantToken = parcel.readString();
     grocyVersion = parcel.readString();
+    autoUrlSwitching = parcel.readInt() != 0;
   }
 
   @Override
@@ -85,6 +89,7 @@ public class Server implements Parcelable {
     dest.writeString(homeAssistantServerUrl);
     dest.writeString(homeAssistantToken);
     dest.writeString(grocyVersion);
+    dest.writeInt(autoUrlSwitching ? 1 : 0);
   }
 
   public static final Creator<Server> CREATOR = new Creator<>() {
@@ -156,6 +161,14 @@ public class Server implements Parcelable {
     this.grocyVersion = grocyVersion;
   }
 
+  public boolean isAutoUrlSwitching() {
+    return autoUrlSwitching;
+  }
+
+  public void setAutoUrlSwitching(boolean autoUrlSwitching) {
+    this.autoUrlSwitching = autoUrlSwitching;
+  }
+
   public String getDisplayName() {
     if (alias != null && !alias.isEmpty()) {
       return alias;
@@ -177,7 +190,8 @@ public class Server implements Parcelable {
       return false;
     }
     Server server = (Server) o;
-    return id == server.id && Objects.equals(alias, server.alias) && Objects
+    return id == server.id && autoUrlSwitching == server.autoUrlSwitching
+        && Objects.equals(alias, server.alias) && Objects
         .equals(grocyServerUrl, server.grocyServerUrl) && Objects
         .equals(grocyApiKey, server.grocyApiKey) && Objects
         .equals(homeAssistantServerUrl, server.homeAssistantServerUrl) && Objects
@@ -189,7 +203,7 @@ public class Server implements Parcelable {
   public int hashCode() {
     return Objects
         .hash(id, alias, grocyServerUrl, grocyApiKey, homeAssistantServerUrl,
-            homeAssistantToken, grocyVersion);
+            homeAssistantToken, grocyVersion, autoUrlSwitching);
   }
 
   @NonNull

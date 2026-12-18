@@ -50,6 +50,7 @@ import xyz.zedler.patrick.grocy.dao.RecipeNestingDao;
 import xyz.zedler.patrick.grocy.dao.RecipePositionDao;
 import xyz.zedler.patrick.grocy.dao.RecipePositionResolvedDao;
 import xyz.zedler.patrick.grocy.dao.ServerDao;
+import xyz.zedler.patrick.grocy.dao.ServerEndpointDao;
 import xyz.zedler.patrick.grocy.dao.ShoppingListDao;
 import xyz.zedler.patrick.grocy.dao.ShoppingListItemDao;
 import xyz.zedler.patrick.grocy.dao.StockEntryDao;
@@ -85,6 +86,7 @@ import xyz.zedler.patrick.grocy.model.RecipeNestingResolved;
 import xyz.zedler.patrick.grocy.model.RecipePosition;
 import xyz.zedler.patrick.grocy.model.RecipePositionResolved;
 import xyz.zedler.patrick.grocy.model.Server;
+import xyz.zedler.patrick.grocy.model.ServerEndpoint;
 import xyz.zedler.patrick.grocy.model.ShoppingList;
 import xyz.zedler.patrick.grocy.model.ShoppingListItem;
 import xyz.zedler.patrick.grocy.model.StockEntry;
@@ -127,6 +129,7 @@ import xyz.zedler.patrick.grocy.repository.MainRepository.OnVersionListener;
         ChoreEntry.class,
         StockEntry.class,
         Server.class,
+        ServerEndpoint.class,
         Recipe.class,
         RecipeFulfillment.class,
         RecipePosition.class,
@@ -139,7 +142,7 @@ import xyz.zedler.patrick.grocy.repository.MainRepository.OnVersionListener;
     views = {
         RecipeNestingResolved.class
     },
-    version = 55
+    version = 56
 )
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
@@ -213,6 +216,8 @@ public abstract class AppDatabase extends RoomDatabase {
   public abstract UserfieldDao userfieldDao();
 
   public abstract ServerDao serverDao();
+
+  public abstract ServerEndpointDao serverEndpointDao();
 
   public static AppDatabase getAppDatabase(Context context) {
     if (INSTANCE == null) {

@@ -61,6 +61,11 @@
   </LinearLayout>
 
   <com.google.android.material.button.MaterialButton
+    android:id="@+id/endpoints"
+    style="@style/Widget.Grocy.Button.IconButton"
+    app:icon="@drawable/ic_round_link" />
+
+  <com.google.android.material.button.MaterialButton
     android:id="@+id/delete"
     style="@style/Widget.Grocy.Button.IconButton"
     app:icon="@drawable/ic_round_delete_anim" />

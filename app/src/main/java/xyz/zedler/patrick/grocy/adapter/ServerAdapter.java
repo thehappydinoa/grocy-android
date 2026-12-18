@@ -55,6 +55,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
     private final TextView name;
     private final TextView description;
     private final ImageView imageSelected;
+    private final MaterialButton endpoints;
     private final MaterialButton delete;
 
     public ViewHolder(View view) {
@@ -63,6 +64,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
       name = view.findViewById(R.id.name);
       description = view.findViewById(R.id.description);
       imageSelected = view.findViewById(R.id.image_selected);
+      endpoints = view.findViewById(R.id.endpoints);
       delete = view.findViewById(R.id.delete);
     }
   }
@@ -108,6 +110,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
       holder.container.setOnClickListener(v -> listener.onServerSelected(server));
     }
 
+    holder.endpoints.setOnClickListener(v -> listener.onServerEndpoints(server));
     holder.delete.setOnClickListener(v -> listener.onServerDelete(server));
   }
 
@@ -131,6 +134,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
 
   public interface ServerAdapterListener {
     void onServerSelected(Server server);
+    void onServerEndpoints(Server server);
     void onServerDelete(Server server);
   }
 }
