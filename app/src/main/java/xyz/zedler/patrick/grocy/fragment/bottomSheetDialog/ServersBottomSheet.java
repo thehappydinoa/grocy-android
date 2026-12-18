@@ -24,6 +24,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -195,7 +196,22 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
         .apply();
 
     dismiss();
-    new Handler().postDelayed(() -> RestartUtil.restartApp(context), 300);
+    appDatabase.serverDao().getServers()
+        .subscribeOn(Schedulers.io())
+        .subscribe(servers -> {
+          appDatabase.clearAllTables();
+          for (Server s : servers) {
+            appDatabase.serverDao().insertServer(s).blockingGet();
+          }
+          new Handler(Looper.getMainLooper()).post(
+              () -> RestartUtil.restartApp(context)
+          );
+        }, t -> {
+          Log.e(TAG, "switchToServer", t);
+          new Handler(Looper.getMainLooper()).post(
+              () -> RestartUtil.restartApp(context)
+          );
+        });
   }
 
   private void deleteServer(Server server, boolean isCurrentServer) {
@@ -221,6 +237,7 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
 
   @Override
   public void applyBottomInset(int bottom) {
+    if (binding == null) return;
     binding.recyclerListSelection.setPadding(
         binding.recyclerListSelection.getPaddingLeft(),
         binding.recyclerListSelection.getPaddingTop(),

@@ -65,7 +65,12 @@ public class ServerUrlUtil {
         || (port == 443 && "https".equals(scheme));
 
     StringBuilder result = new StringBuilder();
-    result.append(scheme).append("://").append(host);
+    result.append(scheme).append("://");
+    String userInfo = uri.getUserInfo();
+    if (userInfo != null && !userInfo.isEmpty()) {
+      result.append(userInfo).append("@");
+    }
+    result.append(host);
     if (port > 0 && !isDefaultPort) {
       result.append(":").append(port);
     }
