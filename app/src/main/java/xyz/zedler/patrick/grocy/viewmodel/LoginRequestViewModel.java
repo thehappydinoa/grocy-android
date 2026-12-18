@@ -37,6 +37,8 @@ import com.android.volley.NoConnectionError;
 import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import dev.gustavoavila.websocketclient.WebSocketClient;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.net.URI;
 import java.net.URISyntaxException;
 import org.json.JSONException;
@@ -50,10 +52,13 @@ import xyz.zedler.patrick.grocy.helper.DownloadHelper;
 import xyz.zedler.patrick.grocy.helper.DownloadHelper.OnErrorListener;
 import xyz.zedler.patrick.grocy.helper.DownloadHelper.OnMultiTypeErrorListener;
 import xyz.zedler.patrick.grocy.helper.DownloadHelper.OnStringResponseListener;
+import xyz.zedler.patrick.grocy.database.AppDatabase;
 import xyz.zedler.patrick.grocy.model.Event;
 import xyz.zedler.patrick.grocy.model.InfoFullscreen;
+import xyz.zedler.patrick.grocy.model.Server;
 import xyz.zedler.patrick.grocy.util.ConfigUtil;
 import xyz.zedler.patrick.grocy.util.PrefsUtil;
+import xyz.zedler.patrick.grocy.util.ServerUrlUtil;
 import xyz.zedler.patrick.grocy.web.NetworkQueue.QueueItem;
 
 public class LoginRequestViewModel extends BaseViewModel {
@@ -63,6 +68,7 @@ public class LoginRequestViewModel extends BaseViewModel {
   private final SharedPreferences sharedPrefs;
   private final SharedPreferences sharedPrefsPrivate;
   private final DownloadHelper dlHelper;
+  private final AppDatabase appDatabase;
   private WebSocketClient webSocketClient;
 
   private final MutableLiveData<Boolean> isLoadingLive;
@@ -88,6 +94,7 @@ public class LoginRequestViewModel extends BaseViewModel {
         Constants.PREF.CREDENTIALS,
         Context.MODE_PRIVATE
     );
+    appDatabase = AppDatabase.getAppDatabase(getApplication());
     debug = PrefsUtil.isDebuggingEnabled(sharedPrefs);
 
     serverUrl = args.getGrocyServerUrl();
@@ -134,8 +141,9 @@ public class LoginRequestViewModel extends BaseViewModel {
             loginErrorMsg.setValue(getString(R.string.error_not_grocy_instance));
             return;
           }
+          String grocyVersion = null;
           try {
-            String grocyVersion = new JSONObject(response)
+            grocyVersion = new JSONObject(response)
                 .getJSONObject("grocy_version")
                 .getString("Version");
             appendHassLog(" Success: grocy version " + grocyVersion + ".\n");
@@ -150,8 +158,9 @@ public class LoginRequestViewModel extends BaseViewModel {
           if (debug) {
             Log.i(TAG, "requestLogin: successfully logged in");
           }
+          String normalizedServerUrl = ServerUrlUtil.normalizeUrl(serverUrl);
           sharedPrefs.edit()
-              .putString(Constants.PREF.SERVER_URL, serverUrl)
+              .putString(Constants.PREF.SERVER_URL, normalizedServerUrl)
               .putString(Constants.PREF.API_KEY, apiKey)
               .apply();
           if (useHassLoginFlow) {
@@ -167,22 +176,38 @@ public class LoginRequestViewModel extends BaseViewModel {
             sharedPrefsPrivate.edit()
                 .putString(
                     Constants.PREF.SERVER_URL,
-                    useHassLoginFlow ? homeAssistantServerUrl : serverUrl
+                    useHassLoginFlow ? homeAssistantServerUrl : normalizedServerUrl
                 ).putString(Constants.PREF.API_KEY, apiKey)
                 .apply();
           }
-          // TODO: Feature needs migrations for database
-          /*Server server = new Server();
-          server.setGrocyServerUrl(serverUrl);
-          server.setGrocyApiKey(apiKey);
-          server.setHomeAssistantServerUrl(homeAssistantServerUrl);
-          server.setHomeAssistantToken(homeAssistantLongLivedToken);
-          appDatabase.serverDao().insertServer(server)
-              .subscribeOn(Schedulers.io())
-              .observeOn(AndroidSchedulers.mainThread())
-              .doFinally(this::loadInfoAndFinish)
-              .subscribe();*/
-          loadInfoAndFinish();
+
+          if (!isDemoServer()) {
+            String finalGrocyVersion = grocyVersion;
+            appDatabase.serverDao().getServerByUrl(normalizedServerUrl)
+                .defaultIfEmpty(new Server())
+                .flatMap(existing -> {
+                  existing.setGrocyServerUrl(normalizedServerUrl);
+                  existing.setGrocyApiKey(apiKey);
+                  if (useHassLoginFlow) {
+                    existing.setHomeAssistantServerUrl(homeAssistantServerUrl);
+                    existing.setHomeAssistantToken(homeAssistantLongLivedToken);
+                  }
+                  existing.setGrocyVersion(finalGrocyVersion);
+                  if (existing.getId() == 0) {
+                    return appDatabase.serverDao().insertServer(existing);
+                  } else {
+                    return appDatabase.serverDao().updateServer(existing)
+                        .map(count -> (long) existing.getId());
+                  }
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doFinally(this::loadInfoAndFinish)
+                .subscribe(id -> {}, t -> Log.e(TAG, "saveServer", t));
+          } else {
+            loadInfoAndFinish();
+          }
+
         },
         error -> {
           Log.e(TAG, "requestLogin: VolleyError: " + error);

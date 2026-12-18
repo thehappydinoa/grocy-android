@@ -93,6 +93,7 @@ import xyz.zedler.patrick.grocy.util.PrefsUtil;
 import xyz.zedler.patrick.grocy.util.ResUtil;
 import xyz.zedler.patrick.grocy.util.ShortcutUtil;
 import xyz.zedler.patrick.grocy.util.UiUtil;
+import xyz.zedler.patrick.grocy.util.ServerUrlResolver;
 import xyz.zedler.patrick.grocy.util.VersionUtil;
 import xyz.zedler.patrick.grocy.util.ViewUtil;
 import xyz.zedler.patrick.grocy.web.OrbotHelper;
@@ -198,6 +199,7 @@ public class MainActivity extends AppCompatActivity {
 
     // API
     updateGrocyApi();
+    resolveServerEndpoint();
 
     // VIEWS
     binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -555,6 +557,51 @@ public class MainActivity extends AppCompatActivity {
 
   public void updateGrocyApi() {
     grocyApi = new GrocyApi(getApplication());
+  }
+
+  private void resolveServerEndpoint() {
+    if (PrefsUtil.isServerUrlEmpty(sharedPrefs)) {
+      return;
+    }
+    String currentUrl = sharedPrefs.getString(Constants.PREF.SERVER_URL, null);
+    String apiKey = sharedPrefs.getString(Constants.PREF.API_KEY, null);
+    if (currentUrl == null) {
+      return;
+    }
+    AppDatabase db = AppDatabase.getAppDatabase(getApplication());
+    db.serverDao().getServerByUrl(currentUrl)
+        .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
+        .subscribe(server -> {
+          if (!server.isAutoUrlSwitching()) {
+            return;
+          }
+          db.serverEndpointDao().getEndpoints(server.getId())
+              .subscribe(endpoints -> {
+                if (endpoints.isEmpty()) {
+                  return;
+                }
+                ServerUrlResolver.resolve(currentUrl, endpoints, apiKey,
+                    new ServerUrlResolver.ResolveCallback() {
+                      @Override
+                      public void onResolved(String url) {
+                        if (!url.equals(currentUrl)) {
+                          runOnUiThread(() -> {
+                            sharedPrefs.edit()
+                                .putString(Constants.PREF.SERVER_URL, url)
+                                .apply();
+                            updateGrocyApi();
+                            Log.i(TAG, "resolveServerEndpoint: switched to " + url);
+                          });
+                        }
+                      }
+
+                      @Override
+                      public void onFailed() {
+                        Log.d(TAG, "resolveServerEndpoint: no reachable endpoint");
+                      }
+                    });
+              }, t -> Log.e(TAG, "resolveServerEndpoint: getEndpoints", t));
+        }, t -> {});
   }
 
   @NonNull

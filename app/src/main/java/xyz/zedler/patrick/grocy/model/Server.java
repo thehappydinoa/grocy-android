@@ -33,7 +33,7 @@ import java.util.Objects;
 @Entity(tableName = "server_table")
 public class Server implements Parcelable {
 
-  @PrimaryKey
+  @PrimaryKey(autoGenerate = true)
   @ColumnInfo(name = "id")
   @SerializedName("id")
   private int id;
@@ -58,6 +58,13 @@ public class Server implements Parcelable {
   @SerializedName("home_assistant_token")
   private String homeAssistantToken;
 
+  @ColumnInfo(name = "grocy_version")
+  @SerializedName("grocy_version")
+  private String grocyVersion;
+
+  @ColumnInfo(name = "auto_url_switching", defaultValue = "0")
+  private boolean autoUrlSwitching;
+
   public Server() {
   }  // for Room
 
@@ -69,6 +76,8 @@ public class Server implements Parcelable {
     grocyApiKey = parcel.readString();
     homeAssistantServerUrl = parcel.readString();
     homeAssistantToken = parcel.readString();
+    grocyVersion = parcel.readString();
+    autoUrlSwitching = parcel.readInt() != 0;
   }
 
   @Override
@@ -79,6 +88,8 @@ public class Server implements Parcelable {
     dest.writeString(grocyApiKey);
     dest.writeString(homeAssistantServerUrl);
     dest.writeString(homeAssistantToken);
+    dest.writeString(grocyVersion);
+    dest.writeInt(autoUrlSwitching ? 1 : 0);
   }
 
   public static final Creator<Server> CREATOR = new Creator<>() {
@@ -142,6 +153,29 @@ public class Server implements Parcelable {
     this.homeAssistantToken = homeAssistantToken;
   }
 
+  public String getGrocyVersion() {
+    return grocyVersion;
+  }
+
+  public void setGrocyVersion(String grocyVersion) {
+    this.grocyVersion = grocyVersion;
+  }
+
+  public boolean isAutoUrlSwitching() {
+    return autoUrlSwitching;
+  }
+
+  public void setAutoUrlSwitching(boolean autoUrlSwitching) {
+    this.autoUrlSwitching = autoUrlSwitching;
+  }
+
+  public String getDisplayName() {
+    if (alias != null && !alias.isEmpty()) {
+      return alias;
+    }
+    return grocyServerUrl;
+  }
+
   @Override
   public int describeContents() {
     return 0;
@@ -156,17 +190,20 @@ public class Server implements Parcelable {
       return false;
     }
     Server server = (Server) o;
-    return id == server.id && Objects.equals(alias, server.alias) && Objects
+    return id == server.id && autoUrlSwitching == server.autoUrlSwitching
+        && Objects.equals(alias, server.alias) && Objects
         .equals(grocyServerUrl, server.grocyServerUrl) && Objects
         .equals(grocyApiKey, server.grocyApiKey) && Objects
         .equals(homeAssistantServerUrl, server.homeAssistantServerUrl) && Objects
-        .equals(homeAssistantToken, server.homeAssistantToken);
+        .equals(homeAssistantToken, server.homeAssistantToken) && Objects
+        .equals(grocyVersion, server.grocyVersion);
   }
 
   @Override
   public int hashCode() {
     return Objects
-        .hash(id, alias, grocyServerUrl, grocyApiKey, homeAssistantServerUrl, homeAssistantToken);
+        .hash(id, alias, grocyServerUrl, grocyApiKey, homeAssistantServerUrl,
+            homeAssistantToken, grocyVersion, autoUrlSwitching);
   }
 
   @NonNull
