@@ -181,13 +181,22 @@ public class LoginRequestViewModel extends BaseViewModel {
                 .apply();
           }
 
-          Server server = new Server();
-          server.setGrocyServerUrl(normalizedServerUrl);
-          server.setGrocyApiKey(apiKey);
-          server.setHomeAssistantServerUrl(homeAssistantServerUrl);
-          server.setHomeAssistantToken(homeAssistantLongLivedToken);
-          server.setGrocyVersion(grocyVersion);
-          appDatabase.serverDao().insertServer(server)
+          String finalGrocyVersion = grocyVersion;
+          appDatabase.serverDao().getServerByUrl(normalizedServerUrl)
+              .defaultIfEmpty(new Server())
+              .flatMap(existing -> {
+                existing.setGrocyServerUrl(normalizedServerUrl);
+                existing.setGrocyApiKey(apiKey);
+                existing.setHomeAssistantServerUrl(homeAssistantServerUrl);
+                existing.setHomeAssistantToken(homeAssistantLongLivedToken);
+                existing.setGrocyVersion(finalGrocyVersion);
+                if (existing.getId() == 0) {
+                  return appDatabase.serverDao().insertServer(existing);
+                } else {
+                  return appDatabase.serverDao().updateServer(existing)
+                      .map(count -> (long) existing.getId());
+                }
+              })
               .subscribeOn(Schedulers.io())
               .observeOn(AndroidSchedulers.mainThread())
               .doFinally(this::loadInfoAndFinish)

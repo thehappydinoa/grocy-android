@@ -25,6 +25,8 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Update;
+import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import java.util.List;
 import xyz.zedler.patrick.grocy.model.Server;
@@ -41,8 +43,14 @@ public interface ServerDao {
   @Query("SELECT * FROM server_table WHERE id = :id")
   Single<Server> getServerById(int id);
 
+  @Query("SELECT * FROM server_table WHERE grocy_server_url = :url LIMIT 1")
+  Maybe<Server> getServerByUrl(String url);
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   Single<Long> insertServer(Server server);
+
+  @Update
+  Single<Integer> updateServer(Server server);
 
   @Query("DELETE FROM server_table WHERE id = :id")
   Single<Integer> deleteServerById(int id);

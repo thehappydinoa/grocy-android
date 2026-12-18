@@ -71,6 +71,15 @@ public class ServerUrlUtil {
     }
     result.append(path);
 
+    String query = uri.getQuery();
+    if (query != null && !query.isEmpty()) {
+      result.append("?").append(query);
+    }
+    String fragment = uri.getFragment();
+    if (fragment != null && !fragment.isEmpty()) {
+      result.append("#").append(fragment);
+    }
+
     return result.toString();
   }
 }

@@ -46,6 +46,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
   public ServerAdapter(ServerAdapterListener listener) {
     this.servers = new ArrayList<>();
     this.listener = listener;
+    setHasStableIds(true);
   }
 
   public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -82,7 +83,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
   @Override
   public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
     Context context = holder.container.getContext();
-    Server server = servers.get(holder.getAdapterPosition());
+    Server server = servers.get(position);
 
     holder.name.setText(server.getDisplayName());
 

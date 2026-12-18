@@ -20,9 +20,11 @@
 
 package xyz.zedler.patrick.grocy.fragment.bottomSheetDialog;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -165,6 +167,7 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
   }
 
   private void switchToServer(Server server) {
+    Context context = activity.getApplicationContext();
     SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(activity);
     PrefsUtil.clearServerRelatedSharedPreferences(sharedPrefs);
 
@@ -184,11 +187,19 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
     }
     editor.apply();
 
+    boolean isHass = server.getHomeAssistantServerUrl() != null;
+    activity.getSharedPreferences(Constants.PREF.CREDENTIALS, Context.MODE_PRIVATE).edit()
+        .putString(Constants.PREF.SERVER_URL,
+            isHass ? server.getHomeAssistantServerUrl() : server.getGrocyServerUrl())
+        .putString(Constants.PREF.API_KEY, server.getGrocyApiKey())
+        .apply();
+
     dismiss();
-    new Handler().postDelayed(() -> RestartUtil.restartApp(requireContext()), 300);
+    new Handler().postDelayed(() -> RestartUtil.restartApp(context), 300);
   }
 
   private void deleteServer(Server server, boolean isCurrentServer) {
+    Context context = activity.getApplicationContext();
     appDatabase.serverDao().deleteServerById(server.getId())
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
@@ -200,11 +211,11 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
                 PrefsUtil.clearServerRelatedSharedPreferences(sharedPrefs);
                 dismiss();
                 new Handler().postDelayed(
-                    () -> RestartUtil.restartApp(requireContext()), 300
+                    () -> RestartUtil.restartApp(context), 300
                 );
               }
             },
-            throwable -> {}
+            throwable -> Log.e(TAG, "deleteServer", throwable)
         );
   }
 
