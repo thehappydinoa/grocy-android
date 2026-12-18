@@ -23,7 +23,6 @@ package xyz.zedler.patrick.grocy.fragment.bottomSheetDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,9 +49,6 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
     implements ServerAdapter.ServerAdapterListener {
 
   private static final String TAG = ServersBottomSheet.class.getSimpleName();
-  private static final String DIALOG_DELETE_SHOWING = "dialog_delete_showing";
-  private static final String DIALOG_SWITCH_SHOWING = "dialog_switch_showing";
-
   private FragmentBottomsheetListSelectionBinding binding;
   private MainActivity activity;
   private AppDatabase appDatabase;
@@ -91,17 +87,6 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
       adapter.updateData(servers, currentServerUrl);
     });
 
-    if (savedInstanceState != null) {
-      if (savedInstanceState.getBoolean(DIALOG_DELETE_SHOWING)) {
-        serverToDelete = savedInstanceState.getParcelable("server_to_delete");
-        new Handler(Looper.getMainLooper()).postDelayed(this::showDeleteDialog, 1);
-      }
-      if (savedInstanceState.getBoolean(DIALOG_SWITCH_SHOWING)) {
-        serverToSwitch = savedInstanceState.getParcelable("server_to_switch");
-        new Handler(Looper.getMainLooper()).postDelayed(this::showSwitchDialog, 1);
-      }
-    }
-
     return binding.getRoot();
   }
 
@@ -120,21 +105,6 @@ public class ServersBottomSheet extends BaseBottomSheetDialogFragment
   public void onDestroy() {
     super.onDestroy();
     binding = null;
-  }
-
-  @Override
-  public void onSaveInstanceState(@NonNull Bundle outState) {
-    super.onSaveInstanceState(outState);
-    boolean deleteShowing = dialogDelete != null && dialogDelete.isShowing();
-    outState.putBoolean(DIALOG_DELETE_SHOWING, deleteShowing);
-    if (deleteShowing) {
-      outState.putParcelable("server_to_delete", serverToDelete);
-    }
-    boolean switchShowing = dialogSwitch != null && dialogSwitch.isShowing();
-    outState.putBoolean(DIALOG_SWITCH_SHOWING, switchShowing);
-    if (switchShowing) {
-      outState.putParcelable("server_to_switch", serverToSwitch);
-    }
   }
 
   @Override

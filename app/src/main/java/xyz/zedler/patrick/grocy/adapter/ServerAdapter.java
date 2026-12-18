@@ -84,23 +84,13 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
     Context context = holder.container.getContext();
     Server server = servers.get(holder.getAdapterPosition());
 
-    String displayName = server.getAlias() != null && !server.getAlias().isEmpty()
-        ? server.getAlias() : server.getGrocyServerUrl();
-    holder.name.setText(displayName);
+    holder.name.setText(server.getDisplayName());
 
-    String desc = server.getGrocyServerUrl();
-    if (server.getGrocyVersion() != null) {
-      desc += " (v" + server.getGrocyVersion() + ")";
-    }
-    if (server.getAlias() != null && !server.getAlias().isEmpty()) {
-      holder.description.setText(desc);
-      holder.description.setVisibility(View.VISIBLE);
-    } else if (server.getGrocyVersion() != null) {
-      holder.description.setText("v" + server.getGrocyVersion());
-      holder.description.setVisibility(View.VISIBLE);
-    } else {
-      holder.description.setVisibility(View.GONE);
-    }
+    String desc = server.getGrocyVersion() != null
+        ? server.getGrocyServerUrl() + " (v" + server.getGrocyVersion() + ")"
+        : server.getGrocyServerUrl();
+    holder.description.setText(desc);
+    holder.description.setVisibility(View.VISIBLE);
 
     boolean isSelected = server.getGrocyServerUrl() != null
         && server.getGrocyServerUrl().equals(selectedUrl);

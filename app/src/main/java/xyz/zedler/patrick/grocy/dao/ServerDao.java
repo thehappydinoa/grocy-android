@@ -50,7 +50,4 @@ public interface ServerDao {
   @Query("DELETE FROM server_table")
   Single<Integer> deleteServers();
 
-  @Query("SELECT * FROM server_table WHERE grocy_server_url = :url LIMIT 1")
-  Single<Server> getServerByUrl(String url);
-
 }
